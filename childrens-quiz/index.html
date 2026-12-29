@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harry Potter house quiz</title>
+<meta name="claude:search" content="A Hogwarts house quiz for children aged 5 to 7. A child gives picture answers to a talking Sorting Hat, a patched old hat on a pile of books, and it picks their house: a lion, badger, eagle or snake pops up wearing the hat. 21 questions, 7 a game, read aloud if you like, with a house list for lots of players. Also: sorting hat quiz, sorting ceremony game, which house are you, picture quiz for kids.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Grandstander:wght@700;800;900&display=swap">
+<style>
+/* the sky changes colour through the day, so its colours are animatable */
+@property --a{syntax:'<color>';inherits:true;initial-value:#74d3d6}
+@property --b{syntax:'<color>';inherits:true;initial-value:#dcf4e6}
+@property --far{syntax:'<color>';inherits:true;initial-value:#8fd0b4}
+@property --mid{syntax:'<color>';inherits:true;initial-value:#55ad86}
+@property --near{syntax:'<color>';inherits:true;initial-value:#2f8662}
+@property --glow{syntax:'<color>';inherits:true;initial-value:#fff3b8}
+
+:root{color-scheme:light;--ink:#2b1238;--paper:#fffdf7;--pop:#ff8a33;--popdark:#b4511b;--on:var(--ink);--stars:0;--clouds:1;
+  transition:--a .9s,--b .9s,--far .9s,--mid .9s,--near .9s,--glow .9s}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+html{background:var(--a);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;color:var(--on);font:400 18px/1.45 Andika,"Trebuchet MS",sans-serif;font-variant-ligatures:none;overflow-x:clip}
+h1,h2,h3,p{margin:0}
+h1,h2,h3,.big,.pill,.bubble,.count{font-family:Grandstander,Andika,"Trebuchet MS",sans-serif}
+h1{font-weight:900;line-height:1.05;text-wrap:balance}
+h1:focus{outline:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+:focus-visible{outline:4px solid var(--paper);box-shadow:0 0 0 8px var(--ink)!important}
+svg{display:block;overflow:visible}
+
+#app{position:relative;min-height:100%;display:flex;flex-direction:column;background:linear-gradient(var(--a),var(--b) min(78vh,900px));overflow:clip}
+#sky{position:absolute;inset:0 0 auto;height:min(100vh,900px);pointer-events:none}
+#sky svg{position:absolute}
+.star{opacity:var(--stars);transition:opacity 1s}
+@media(max-width:760px){#sky .wide{display:none}}
+.cloud{opacity:calc(var(--clouds)*.62);transition:opacity 1s;animation:drift 46s ease-in-out infinite alternate}
+@keyframes drift{to{translate:5vw 0}}
+
+/* top bar */
+#bar{position:relative;z-index:4;display:flex;align-items:center;gap:8px;padding:10px max(12px,2vw) 0;min-height:66px}
+.pill,.round{background:var(--paper);color:var(--ink);min-height:48px;box-shadow:0 4px 0 rgba(43,18,56,.2)}
+.pill{font-weight:700;font-size:17px;line-height:1.1;padding:4px 16px 0;border-radius:18px 22px 16px 24px;display:inline-flex;align-items:center;gap:8px;flex:none}
+.round{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;flex:none;padding:0}
+.pill:active,.round:active{translate:0 3px;box-shadow:0 1px 0 rgba(43,18,56,.2)}
+#read svg{width:28px;height:28px;margin-top:-4px}
+#read[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+#slot{width:44px;height:44px;flex:none}
+.gap{flex:1}
+[data-view=ask] .gap{flex:0}
+#path{flex:1;max-width:440px;margin:0 auto}
+#path svg{width:100%;height:auto}
+.count{font-weight:800;font-size:17px}
+
+/* the words */
+main{position:relative;z-index:3;padding:4px 16px 0;text-align:center;width:min(100%,1120px);margin:0 auto}
+[data-view=start] main{padding-top:clamp(6px,2vh,22px)}
+main.gone{opacity:0;transition:opacity .25s}
+.title{font-size:clamp(34px,5.2vw,60px);max-width:14em;margin:0 auto}
+.lead{font-size:clamp(18px,1.9vw,22px);max-width:30em;margin:8px auto 0;text-wrap:balance}
+.q{font-family:Andika,"Trebuchet MS",sans-serif;font-weight:700;font-size:clamp(23px,1.9vw + 15px,40px);line-height:1.2;max-width:24em;margin:2px auto 14px}
+.big{background:var(--pop);color:var(--ink);font-weight:800;font-size:24px;line-height:1;padding:19px 28px 14px;border-radius:22px 28px 20px 30px;box-shadow:0 6px 0 var(--popdark)}
+.big:active{translate:0 4px;box-shadow:0 2px 0 var(--popdark)}
+.big.soft{background:var(--paper);box-shadow:0 6px 0 rgba(0,0,0,.28)}
+.big.soft:active{box-shadow:0 2px 0 rgba(0,0,0,.28)}
+
+#who{margin:14px auto 0;width:min(100%,470px);text-align:left}
+#who label{font-weight:700;display:block;margin:0 0 4px 6px}
+.row{display:flex;gap:10px}
+#name{flex:1;height:60px;font-size:22px;padding:0 18px;border:0;border-radius:20px 26px 18px 24px;background:var(--paper);color:var(--ink);box-shadow:inset 0 4px 0 rgba(43,18,56,.14)}
+#name::placeholder{color:#75667f}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{background:var(--paper);color:var(--ink);font-weight:700;font-size:17px;min-height:44px;padding:0 16px;border-radius:22px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chips .chip{box-shadow:0 3px 0 rgba(43,18,56,.18)}
+.switches{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 22px;margin-top:10px}
+.switch{display:inline-flex;align-items:center;gap:10px;min-height:44px;font-weight:700;font-size:17px;cursor:pointer}
+.switch input{appearance:none;-webkit-appearance:none;margin:0;width:54px;height:32px;border-radius:16px;background:rgba(43,18,56,.38);position:relative;transition:background .2s;cursor:pointer;flex:none}
+.switch input::after{content:"";position:absolute;left:4px;top:4px;width:24px;height:24px;border-radius:50%;background:var(--paper);transition:translate .2s}
+.switch input:checked{background:var(--ink)}
+.switch input:checked::after{translate:22px 0;background:var(--pop)}
+.hint{font-size:16px;margin-top:10px}
+
+/* the four picture answers. All four look the same, so nothing gives a house away */
+.answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px;width:min(100%,1080px);margin:0 auto}
+.ans{background:var(--paper);color:var(--ink);padding:12px 8px 12px;border-radius:28px 22px 30px 24px/24px 30px 22px 28px;box-shadow:0 6px 0 rgba(43,18,56,.2);display:grid;justify-items:center;align-content:start;gap:6px;font-weight:700;font-size:clamp(17px,1vw + 13px,22px);line-height:1.22;transition:translate .15s,opacity .25s,box-shadow .15s;text-wrap:balance}
+.ans:nth-child(even){border-radius:22px 30px 24px 28px/30px 22px 28px 24px}
+.ans svg{width:min(78%,clamp(82px,14.5vh,150px));aspect-ratio:1}
+.ans:active{translate:0 4px;box-shadow:0 2px 0 rgba(43,18,56,.2)}
+.ans.now,.house.now{box-shadow:0 0 0 6px var(--pop),0 12px 0 rgba(43,18,56,.2);translate:0 -4px}
+.answers.done .ans{opacity:.45}
+.answers.done .ans.picked{opacity:1}
+.answers.done .picked svg{visibility:hidden}
+.now-text{text-decoration:underline;text-decoration-thickness:5px;text-underline-offset:7px;text-decoration-color:var(--pop);text-decoration-skip-ink:none}
+.dots{display:inline-flex;gap:8px;margin:12px 0 0}
+.dots i{width:22px;height:22px;border-radius:50%;background:rgba(255,253,247,.28);transition:background .2s,scale .2s}
+.dots i.on{background:var(--pop);scale:1.15}
+.after{margin-top:12px}
+
+.houses{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-top:16px}
+.house{width:min(210px,46%);padding:10px 10px 14px;border-radius:28px 22px 30px 24px/24px 30px 22px 28px;font-weight:700;font-size:18px;line-height:1.2;box-shadow:0 6px 0 rgba(0,0,0,.28);overflow:hidden}
+.house svg{height:clamp(84px,17vh,150px);margin:0 auto;clip-path:inset(-50% -60% 0)}
+.house i{display:block;height:5px;border-radius:3px;background:currentColor;margin-bottom:10px}
+.house b{display:block;font:900 clamp(21px,5.6vw,28px)/1.1 Grandstander,sans-serif}
+
+.hname{font-size:clamp(48px,16.4vw,150px);line-height:.95;letter-spacing:-.01em;margin-top:6px}
+.small{font-size:clamp(20px,2.4vw,28px);font-weight:700;text-wrap:balance}
+.yes{font:800 clamp(24px,3vw,36px)/1.15 Grandstander,sans-serif;margin-top:4px}
+
+/* hills, animals and the hat */
+#stage{position:relative;flex:1 0 auto;min-height:clamp(132px,24vh,420px);z-index:2}
+[data-view=start] #stage{min-height:clamp(210px,36vh,460px)}
+[data-view=tap] #stage{min-height:clamp(280px,56vh,560px)}
+[data-view=tie] #stage{min-height:clamp(170px,30vh,420px)}
+[data-view=result] #stage{min-height:clamp(340px,58vh,640px)}
+#stage>*{position:absolute}
+.hill{left:0;bottom:-1px;width:100%}
+.hill .edge{fill:var(--ink);opacity:.13}
+#glow{left:50%;bottom:0;width:min(150vw,170vh,1500px);aspect-ratio:1;translate:-50% 50%;opacity:.55}
+#rays{left:50%;bottom:34%;width:max(170vw,170vh);aspect-ratio:1;translate:-50% 50%;opacity:0;transition:opacity .6s}
+[data-view=result] #rays{opacity:.12}
+[data-view=result] #glow{opacity:.12}
+.tree{bottom:30%;height:clamp(54px,15vh,120px);width:auto}
+.peek{bottom:24%;width:clamp(78px,14vw,176px);translate:0 130%;transition:translate .7s cubic-bezier(.3,1.3,.5,1);clip-path:inset(-60% -55% -30%)}
+.peek svg{width:100%;height:auto}
+.peek.far{width:clamp(62px,11vw,144px)}
+[data-view=start] .peek{translate:0 0}
+/* #seat is the size of the hat and its books, so the speech bubble can sit just beside the hat's face */
+#seat{left:50%;bottom:4%;height:min(94%,420px);aspect-ratio:320/365;translate:-50% 0}
+#hat{position:absolute;inset:0;background:none;padding:0;border-radius:30%}
+[data-view=start] #seat{height:min(94%,430px,max(214px,48vw))}
+[data-view=tap] #seat{height:min(84%,470px,96vw);bottom:5%}
+[data-view=result] #seat{height:min(70%,430px)}
+.figure{width:100%;height:100%}
+/* the hat lifts so that a picture can go under it, then nods */
+.lift{transform-origin:300px 128px;transition:transform .22s cubic-bezier(.3,1.5,.5,1)}
+.open .lift{transform:translate(4px,-20px) rotate(19deg)}
+.hop{transform-origin:160px 136px;animation:sway 3.2s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-1.4deg)}to{transform:rotate(1.4deg)}}
+.look{transform:translate(var(--lx,0),var(--ly,0));transition:transform .25s}
+.lids{transform-box:fill-box;transform-origin:center;animation:blink 5.2s infinite}
+@keyframes blink{0%,95%,100%{transform:scaleY(1)}97.5%{transform:scaleY(.08)}}
+.brow{transition:transform .2s}
+[data-face=hmm] .brow.left{transform:translateY(-9px)}
+[data-face=hmm] .brow.right{transform:translateY(5px)}
+[data-face=ooh] .brow{transform:translateY(-8px)}
+.nod .hop{animation:nod .62s}
+@keyframes nod{0%,100%{transform:scale(1)}25%{transform:scale(1.1,.84)}50%{transform:scale(.95,1.07)}75%{transform:scale(1.03,.97)}}
+.wobble .hop{animation:wobble .55s}
+@keyframes wobble{0%,100%{transform:rotate(0)}20%{transform:rotate(-9deg) scale(1.04,.96)}45%{transform:rotate(8deg)}70%{transform:rotate(-5deg)}}
+.swell .hop{animation:swell 1s forwards}
+@keyframes swell{0%,100%{transform:scale(1)}20%{transform:rotate(-5deg) scale(1.05)}35%{transform:rotate(5deg) scale(1.08)}50%{transform:rotate(-5deg) scale(1.11)}65%{transform:rotate(5deg) scale(1.14)}82%{transform:scale(1.2,1.12)}}
+/* a pointing hand shows where to tap */
+.hand{position:absolute;left:63%;top:70%;height:36%;aspect-ratio:64/96;pointer-events:none;rotate:-32deg;animation:tapping .9s ease-in-out infinite}
+body:not([data-view=tap]) .hand,.tapped .hand{display:none}
+@keyframes tapping{0%,100%{translate:16% 14%}45%,55%{translate:-4% -6%}}
+/* the big moment: the animal pops up behind the books and the hat drops onto its head */
+.pop{animation:popup .7s .12s cubic-bezier(.2,1.4,.4,1) backwards}
+@keyframes popup{from{transform:translateY(330px)}}
+.paws{animation:paws .3s .5s backwards}
+@keyframes paws{from{opacity:0;transform:translateY(-16px)}}
+.land{animation:land .95s cubic-bezier(.3,.7,.4,1) backwards}
+@keyframes land{0%{transform:translateY(var(--from)) scale(var(--big))}42%{transform:translateY(-44px) rotate(-16deg)}72%{transform:translateY(9px) scale(1.05,.9)}87%{transform:translateY(-6px) scale(.98,1.04)}100%{transform:none}}
+
+/* what the hat says */
+.bubble{position:absolute;left:71%;bottom:47%;z-index:3;background:var(--paper);color:var(--ink);font-weight:900;font-size:clamp(28px,min(4.4vw,5.4vh),50px);line-height:1;padding:.42em .6em .26em;border-radius:.8em;box-shadow:0 6px 0 rgba(43,18,56,.22);opacity:0;pointer-events:none;white-space:nowrap;transform-origin:0 100%}
+.bubble::after{content:"";position:absolute;left:.5em;top:calc(100% - .1em);width:.5em;height:.55em;background:inherit;clip-path:polygon(0 0,100% 0,0 100%)}
+.bubble.loud{font-size:clamp(62px,13vw,140px);left:50%;bottom:104%;translate:-50% 0;rotate:-4deg;transform-origin:50% 100%}
+.bubble.loud::after{left:46%}
+.bubble.show{animation:say 1.25s cubic-bezier(.2,1.5,.4,1)}
+@keyframes say{0%{opacity:0;scale:.3}14%{opacity:1;scale:1.08}25%,82%{opacity:1;scale:1}100%{opacity:0;scale:.94}}
+.fly{position:fixed;z-index:20;pointer-events:none;margin:0}
+.bit{position:fixed;z-index:19;pointer-events:none;border-radius:3px}
+.enter>*{animation:enter .38s cubic-bezier(.2,.9,.3,1) backwards}
+.enter .ans{animation:enter .38s cubic-bezier(.2,.9,.3,1) backwards}
+.enter .ans:nth-child(1){animation-delay:.08s}.enter .ans:nth-child(2){animation-delay:.14s}.enter .ans:nth-child(3){animation-delay:.2s}.enter .ans:nth-child(4){animation-delay:.26s}
+@keyframes enter{from{opacity:0;transform:translateY(18px)}}
+
+/* after the big reveal */
+#more{position:relative;z-index:2;background:var(--near);color:var(--ground,#fffdf7);padding:4px 16px 40px}
+.actions{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin:0 auto 26px}
+.cards{display:grid;gap:16px;width:min(100%,1120px);margin:0 auto}
+@media(min-width:900px){.cards{grid-template-columns:1.25fr 1fr 1fr}}
+.card{background:var(--paper);color:var(--ink);padding:20px 20px 18px;border-radius:26px 34px 24px 32px}
+.card h2{font-weight:800;font-size:25px;line-height:1.1;margin-bottom:8px}
+.card p+p{margin-top:10px}
+.card .good{font:700 20px/1.25 Grandstander,sans-serif}
+.gave{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.gave li{display:grid;grid-template-columns:6.2em minmax(0,1fr);align-items:center;gap:6px;font-weight:700}
+.gave span{display:flex;flex-wrap:wrap;gap:5px}
+.gave svg{width:clamp(36px,10.5vw,46px);aspect-ratio:1}
+.gave .none{opacity:.6;font-weight:400}
+
+/* pop-up sheets */
+dialog{border:0;padding:0;background:var(--paper);color:var(--ink);width:min(660px,calc(100vw - 24px));max-height:min(88vh,900px);border-radius:30px 24px 34px 26px;font-size:17px;line-height:1.5;overflow:hidden}
+dialog[open]{display:flex;flex-direction:column}
+dialog::backdrop{background:rgba(43,18,56,.6)}
+.sheet{overflow-y:auto;padding:24px 24px 26px;overscroll-behavior:contain}
+.sheet h2{font-weight:900;font-size:32px;line-height:1.05;margin-bottom:12px}
+.sheet h3{font-weight:800;font-size:20px;line-height:1.15;margin:18px 0 4px}
+.foot{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:12px 24px 16px;background:#f3ecdf}
+.foot .big{font-size:20px;padding:15px 24px 11px}
+summary{cursor:pointer;font-weight:700;padding:12px 0;min-height:44px}
+details ol{margin:0;padding-left:1.4em}
+details li{margin-bottom:12px}
+details li b{display:block}
+details li span{display:block;color:#5b4767}
+.team{border-radius:20px 26px 18px 24px;padding:10px 14px;margin-top:10px;display:grid;grid-template-columns:58px minmax(0,1fr);gap:4px 12px;align-items:center}
+.team svg{width:58px;height:58px;border-radius:50%;overflow:hidden;background:rgba(255,253,247,.22)}
+.team h3{margin:0;font-size:21px}
+.team .chips{margin:4px 0 0}
+.team .chip{padding:0 6px 0 14px;display:inline-flex;align-items:center;gap:2px}
+.team .chip span{overflow:hidden;text-overflow:ellipsis}
+.team .chip button{background:none;width:40px;height:44px;font-size:22px;line-height:1;flex:none}
+claude-share{--claude-color:#2b1238;--claude-background:#fffdf7;--claude-radius:16px;--claude-height:44px}
+
+@media(min-width:640px){
+  .answers{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+  .ans{padding:16px 10px 16px;gap:10px}
+  .ans svg{width:min(84%,clamp(82px,20vh,196px))}
+  .q{margin-bottom:20px}
+  .card{padding:24px;font-size:20px}
+}
+@media(min-width:760px){
+  /* the sun's path sits in the middle of the page, whatever is in the corners */
+  [data-view=ask] #bar{min-height:94px;align-items:flex-start;padding-top:12px}
+  [data-view=ask] #bar .pill{margin-top:2px}
+  [data-view=ask] .gap{flex:1}
+  #path{position:absolute;left:50%;top:8px;translate:-50% 0;width:380px}
+}
+@media(min-width:900px) and (max-height:720px){[data-view=start] .title{max-width:none;font-size:clamp(34px,8vh,54px)}}
+@media(min-width:640px) and (min-height:880px) and (orientation:portrait){
+  .answers{grid-template-columns:repeat(2,minmax(0,1fr));width:min(100%,660px)}
+  .ans svg{width:min(78%,18vh,230px)}
+  .ans{font-size:22px}
+  .q{font-size:36px}
+}
+@media(max-width:560px){
+  #read span{display:none}
+  #read{width:52px;padding:4px 0 0;justify-content:center;border-radius:50%;min-height:52px}
+  .count{font-size:20px}
+  .switches{gap:2px 10px}.switch{gap:6px}.switch input{width:46px;height:28px}.switch input::after{width:20px;height:20px}.switch input:checked::after{translate:18px 0}
+  .actions{gap:12px}.actions .big{font-size:20px;padding:17px 18px 13px}
+}
+@media(max-width:380px){.switches{gap:2px 8px}.switch{gap:5px;font-size:16px}}
+@media(max-width:360px){.pill{padding:4px 12px 0;font-size:16px}.big{padding-inline:20px}}
+/* short, wide screens: a phone on its side */
+@media(max-height:480px) and (min-width:560px){
+  #bar,[data-view=ask] #bar{min-height:62px;padding-top:4px}#path{max-width:250px;top:2px}
+  .title{font-size:32px}.lead{font-size:17px;margin-top:2px}
+  .q{font-size:24px;margin-bottom:8px}.ans{padding:8px 8px 10px;gap:4px;font-size:17px}.ans svg{width:min(60%,76px)}
+  .house{width:min(210px,31%)}
+  /* no room for the hat under the words, so it sits beside them */
+  body:not([data-view=ask],[data-view=tie]) #stage{position:absolute;inset:0;min-height:max(100vh,340px)}
+  body:not([data-view=ask],[data-view=tie]) main{width:62%;margin:0;min-height:calc(max(100vh,340px) - 62px)}
+  body:not([data-view=ask],[data-view=tie]) #seat{left:81%;bottom:5%;height:min(80vh,40vw)}
+  body:not([data-view=ask],[data-view=tie]) .hill{transform:scaleY(.32);transform-origin:50% 100%}
+  body:not([data-view=ask],[data-view=tie]) #woods{bottom:9%!important}
+  body:not([data-view=ask],[data-view=tie]) #glow{left:81%}
+  body:not([data-view=ask],[data-view=tie]) #rays{left:81%}
+  body:not([data-view=ask],[data-view=tie]) .west{display:none}
+  body:not([data-view=ask],[data-view=tie]) .bubble{left:auto;right:71%;transform-origin:100% 100%}
+  body:not([data-view=ask],[data-view=tie]) .bubble.loud{right:80%;bottom:40%;translate:none}
+  body:not([data-view=ask],[data-view=tie]) .bubble::after{left:auto;right:.5em;clip-path:polygon(0 0,100% 0,100% 100%)}
+  body[data-view=start] main{padding-bottom:28px}
+  body[data-view=tap] main,body[data-view=result] main{padding-top:9vh}
+  body[data-view=result] #stage{bottom:auto;height:max(100vh,340px)}
+  body[data-view=result] #seat{height:min(68vh,36vw)}
+  .peek,[data-view=start] .tree{display:none}
+  .hname{font-size:min(10.4vw,92px)}
+}
+@media(prefers-reduced-motion:reduce){
+  :root,.star,.cloud,.peek,#rays,.lift,.look,.brow,.ans,.switch input,.switch input::after,.dots i{transition:none!important}
+  .cloud,.enter>*,.enter .ans,.hop,.lids,.pop,.paws,.land,.hand{animation:none!important}
+  .bubble.show{animation:still 1.15s}
+}
+@keyframes still{0%,85%{opacity:1}100%{opacity:0}}
+</style>
+</head>
+<body data-view="start">
+<div id="app">
+  <div id="sky" aria-hidden="true"></div>
+
+  <header id="bar">
+    <button id="back" class="round" aria-label="Go back one" hidden><svg width="26" height="26" viewBox="0 0 26 26"><path d="M15 5L6 13L15 21M7 13H22" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button id="openList" class="pill">House list</button>
+    <div id="path" role="img" hidden></div>
+    <span class="gap" id="gap"></span>
+    <button id="read" class="pill" aria-pressed="false" aria-label="Read it to me" hidden><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M4 10.500V17.500H8.500L15 23V5L8.5 10.500Z" fill="currentColor" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M19 10Q21.5 14 19 18M22.5 7Q26.5 14 22.5 21" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg><span>Read it to me</span></button>
+    <button id="openGrown" class="pill">For grown-ups</button>
+    <span id="slot" hidden></span>
+  </header>
+
+  <main id="view"></main>
+
+  <section id="stage" aria-label="The Sorting Hat">
+    <svg id="glow" viewBox="0 0 200 200" aria-hidden="true"><g fill="var(--glow)"><circle cx="100" cy="100" r="98" opacity=".35"/><circle cx="100" cy="100" r="78" opacity=".45"/><circle cx="100" cy="100" r="58" opacity=".7"/></g></svg>
+    <svg id="rays" viewBox="-100 -100 200 200" aria-hidden="true"></svg>
+    <div class="peeks" data-far></div>
+    <svg class="hill" style="height:58%" viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true"><path class="edge" d="M0 84C120 14 260 4 400 54S640 124 780 54 940 14 1000 34V200H0Z"/><path fill="var(--far)" d="M0 90C120 20 260 10 400 60S640 130 780 60 940 20 1000 40V200H0Z"/></svg>
+    <div id="woods"></div>
+    <div class="peeks" data-near></div>
+    <svg class="hill" style="height:40%" viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true"><path class="edge" d="M0 32C140 82 240 102 380 72S700 -8 1000 62V200H0Z"/><path fill="var(--mid)" d="M0 40C140 90 240 110 380 80S700 0 1000 70V200H0Z"/></svg>
+    <svg class="hill" style="height:27%" viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true"><path class="edge" d="M0 78C200 18 380 -10 500 -10S820 8 1000 68V200H0Z"/><path fill="var(--near)" d="M0 90C200 30 380 2 500 2S820 20 1000 80V200H0Z"/></svg>
+    <div id="seat">
+      <button id="hat" aria-label="The Sorting Hat"></button>
+      <div id="bubble" class="bubble" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <section id="more" hidden></section>
+</div>
+
+<dialog id="grown" aria-labelledby="grownTitle">
+  <div class="sheet">
+    <h2 id="grownTitle">For grown-ups</h2>
+    <h3>How it picks a house</h3>
+    <p>Every answer is brave, kind, clever, or full of big dreams. The hat counts them up and the biggest pile wins. If two houses tie, your child chooses between them.</p>
+    <h3>Playing again</h3>
+    <p>There are 21 questions and each game uses 7, so you get three games before one comes back. Type a new name for the next child. The house list keeps track of who is where.</p>
+    <h3>Got a floppy hat at home?</h3>
+    <p>Put it on your child’s head when the screen says “Tap the hat 3 times”. Then shout the house name together.</p>
+    <h3>If you have only just started the books</h3>
+    <p>The quiz gives away the Sorting Hat, the four house names, their animals, their colours and what each one is known for. There is nothing about the characters or the rest of the story.</p>
+    <h3>If they get Slytherin</h3>
+    <p>The books are hard on Slytherin early on. Here it means having big dreams and never giving up, and it is as good a house to get as any other.</p>
+    <h3>Names</h3>
+    <p>Names are only kept in this browser. You can take them off in the house list.</p>
+    <details><summary>See all 21 questions</summary><ol id="all"></ol></details>
+    <p>This is a home-made quiz, just for fun. The hat and the pictures were drawn for it, and it is not an official Harry Potter product.</p>
+  </div>
+  <div class="foot"><button class="big" data-close>Close</button><claude-share></claude-share></div>
+</dialog>
+
+<dialog id="list" aria-labelledby="listTitle">
+  <div class="sheet"><h2 id="listTitle">Who is in which house?</h2><div id="teams"></div></div>
+  <div class="foot"><button class="big" data-close>Close</button><button class="pill" id="undo" hidden>Put it back</button><button class="pill" id="wipe" hidden>Clear the list</button></div>
+</dialog>
+
+<script src="pictures.js"></script>
+<script src="questions.js"></script>
+<script src="quiz.js"></script>
+</body>
+</html>
